@@ -1396,11 +1396,14 @@ priv fn run_sweep_private_bins_in(
     }
 }
 
-/// Whether `code` from `linkat(2)` means hard links are unsupported or capped, allowing the copy
-/// fallback instead of hiding lookup, permission, or space errors.
+/// Whether `code` from `linkat(2)` means hard links are unsupported, denied, or capped, allowing
+/// the copy fallback instead of hiding lookup or space errors. `EACCES` covers Android/Termux,
+/// where SELinux denies hard links in app data; the copy still verifies the source and fails on a
+/// genuinely unwritable destination, so permission errors are not hidden, only deferred to it.
 priv fn run_link_fallback_errno(code: i32) -> bool {
     code == std.os.EXDEV
         || code == std.os.EPERM
+        || code == std.os.EACCES
         || code == std.os.ENOSYS
         || code == std.os.ENOTSUP
         || (!(std.os.target() is .Windows) && (code == RUN_ERRNO_EMLINK || code == std.rt.TH_EOPNOTSUPP))
