@@ -1241,13 +1241,14 @@ test "blood run: cursor lock key groups entries and modes sharing a cursor domai
 test "blood run: copy fallback preserves owner mode, refuses non-executable files, and only runs on link-unsupported errnos" {
     assert run_link_fallback_errno(std.os.EXDEV)
     assert run_link_fallback_errno(std.os.EPERM)
+    assert run_link_fallback_errno(std.os.EACCES)
     assert run_link_fallback_errno(std.os.ENOSYS)
     assert run_link_fallback_errno(std.os.ENOTSUP)
     if !(std.os.target() is .Windows) {
         assert run_link_fallback_errno(RUN_ERRNO_EMLINK)
         assert run_link_fallback_errno(std.rt.TH_EOPNOTSUPP)
     }
-    for code in [std.os.ENOENT, std.os.EACCES, std.os.EEXIST, std.os.EINVAL, std.os.ENOSPC, std.os.EROFS, std.os.ELOOP] {
+    for code in [std.os.ENOENT, std.os.EEXIST, std.os.EINVAL, std.os.ENOSPC, std.os.EROFS, std.os.ELOOP] {
         assert !run_link_fallback_errno(code)
     }
     if std.os.target() is .Windows { return }
